@@ -1,0 +1,453 @@
+name: exp-stress fl-pub w25
+on:
+  push:
+    branches: ['exp/stress-run']
+jobs:
+  s_fluence_2_l1_c1:
+    runs-on: fluence-2
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-2 lane=1 chain=1 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_2_l1_c2:
+    runs-on: fluence-2
+    timeout-minutes: 30
+    needs: [s_fluence_2_l1_c1]
+    if: always()
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-2 lane=1 chain=2 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_2_l1_c3:
+    runs-on: fluence-2
+    timeout-minutes: 30
+    needs: [s_fluence_2_l1_c2]
+    if: always()
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-2 lane=1 chain=3 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_2_eco_l1_c1:
+    runs-on: fluence-2-eco
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-2-eco lane=1 chain=1 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_2_eco_l1_c2:
+    runs-on: fluence-2-eco
+    timeout-minutes: 30
+    needs: [s_fluence_2_eco_l1_c1]
+    if: always()
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-2-eco lane=1 chain=2 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_2_eco_l1_c3:
+    runs-on: fluence-2-eco
+    timeout-minutes: 30
+    needs: [s_fluence_2_eco_l1_c2]
+    if: always()
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-2-eco lane=1 chain=3 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_4_l1_c1:
+    runs-on: fluence-4
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-4 lane=1 chain=1 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_4_l1_c2:
+    runs-on: fluence-4
+    timeout-minutes: 30
+    needs: [s_fluence_4_l1_c1]
+    if: always()
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-4 lane=1 chain=2 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_4_l1_c3:
+    runs-on: fluence-4
+    timeout-minutes: 30
+    needs: [s_fluence_4_l1_c2]
+    if: always()
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-4 lane=1 chain=3 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_4_eco_l1_c1:
+    runs-on: fluence-4-eco
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-4-eco lane=1 chain=1 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_4_eco_l1_c2:
+    runs-on: fluence-4-eco
+    timeout-minutes: 30
+    needs: [s_fluence_4_eco_l1_c1]
+    if: always()
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-4-eco lane=1 chain=2 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
+  s_fluence_4_eco_l1_c3:
+    runs-on: fluence-4-eco
+    timeout-minutes: 30
+    needs: [s_fluence_4_eco_l1_c2]
+    if: always()
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: stress, POSTGRES_DB: stressdb}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 30
+    env: {PGPASSWORD: stress, PGDATABASE: stressdb, PGHOST: localhost, PGUSER: postgres}
+    steps:
+      - name: start
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          up=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo -1)
+          echo "VM_UP=$up" >> "$GITHUB_ENV"
+          imgs=$(docker images -q 2>/dev/null | wc -l | tr -d ' ')
+          echo "IMGS=$imgs" >> "$GITHUB_ENV"
+          echo "host=$(hostname) runner=${RUNNER_NAME:-?} uptime_s=$up docker_images=$imgs"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: stress/package-lock.json}
+      - run: npm ci --prefix stress
+      - name: docker
+        run: |
+          s=$(date +%s); docker build -q -f Dockerfile.tiny -t stress-tiny:${{ github.run_id }} . && docker run --rm stress-tiny:${{ github.run_id }}
+          echo "DOCKER_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - name: pg
+        run: |
+          s=$(date +%s); NODE_PATH=stress/node_modules node stress/pg-test.js x 1
+          echo "PG_S=$(( $(date +%s) - s ))" >> "$GITHUB_ENV"
+      - run: sleep 120
+      - name: metric
+        if: always()
+        run: |
+          echo "METRIC arena=fl-pub wave=25 label=fluence-4-eco lane=1 chain=3 vm_uptime_at_start_s=$VM_UP docker_images_at_start=$IMGS docker_s=${DOCKER_S:-?} pg_s=${PG_S:-?} total_s=$(( $(date +%s) - JOB_START )) host=$(hostname)"
