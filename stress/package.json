@@ -1,0 +1,9 @@
+{
+  "name": "gh-runners-playground-stress",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Support scripts for the multi-provider stress workflows",
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}

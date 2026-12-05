@@ -1,0 +1,5 @@
+# Tiny build target for stress jobs: enough layers and output to be a real
+# build, small enough not to matter at fleet scale.
+FROM alpine:3.21
+RUN apk add --no-cache curl
+CMD ["sh", "-c", "echo stress-image-ok $(date -u +%FT%TZ)"]
